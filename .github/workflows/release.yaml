@@ -4,17 +4,22 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
+
 permissions:
-  id-token: write
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release:
-    name: Release
+    name: Kazix Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      has_pending: ${{ steps.kazix.outputs.has_pending }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -22,15 +27,115 @@ jobs:
 
       - uses: ./.github/workflows/actions/install
 
-      - name: Create Release PR and publish to npm
-        id: changesets
-        uses: changesets/action@v2.1.2
+      - name: Create or update release pull request
+        id: kazix
+        uses: Hebilicious/kazix@v1
         with:
-          title: 'release: bump packages'
-          # This expects you to have a script called release which does a build for your packages and calls changeset publish
-          version: bun run version
-          publish: bun run publish:all
+          version: "0.1.1"
+          command: ci release-pr
+          oidc-url: https://kazix-app.hebilicious.workers.dev
+          post-version-command: bun run format:fix
+
+  publish-vue-switch-match:
+    name: Publish @hebilicious/vue-switch-match
+    needs: release
+    if: needs.release.outputs.has_pending == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check package version
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./packages/vue-switch-match/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "@hebilicious/vue-switch-match@${VERSION}" version >/dev/null 2>&1; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: ./.github/workflows/actions/install
+        if: steps.version.outputs.should_release == 'true'
+
+      - name: Build package
+        if: steps.version.outputs.should_release == 'true'
+        run: bun run build
+
+      - name: Pack package
+        if: steps.version.outputs.should_release == 'true'
+        id: pack
+        working-directory: packages/vue-switch-match
+        run: |
+          set -euo pipefail
+          rm -f ./*.tgz
+          pnpm pack
+          TARBALL=$(find . -maxdepth 1 -name '*.tgz' -print -quit)
+          if [ -z "$TARBALL" ]; then
+            echo "::error::Expected pnpm pack to create a tarball."
+            exit 1
+          fi
+          echo "tarball=${TARBALL#./}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish package
+        if: steps.version.outputs.should_release == 'true'
+        working-directory: packages/vue-switch-match
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
+          NPM_CONFIG_PROVENANCE: "true"
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --access public
+
+  publish-nuxt-switch-match:
+    name: Publish @hebilicious/nuxt-switch-match
+    needs: [release, publish-vue-switch-match]
+    if: needs.release.outputs.has_pending == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check package version
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./packages/nuxt-switch-match/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "@hebilicious/nuxt-switch-match@${VERSION}" version >/dev/null 2>&1; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: ./.github/workflows/actions/install
+        if: steps.version.outputs.should_release == 'true'
+
+      - name: Build package
+        if: steps.version.outputs.should_release == 'true'
+        run: bun run build
+
+      - name: Pack package
+        if: steps.version.outputs.should_release == 'true'
+        id: pack
+        working-directory: packages/nuxt-switch-match
+        run: |
+          set -euo pipefail
+          rm -f ./*.tgz
+          pnpm pack
+          TARBALL=$(find . -maxdepth 1 -name '*.tgz' -print -quit)
+          if [ -z "$TARBALL" ]; then
+            echo "::error::Expected pnpm pack to create a tarball."
+            exit 1
+          fi
+          echo "tarball=${TARBALL#./}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish package
+        if: steps.version.outputs.should_release == 'true'
+        working-directory: packages/nuxt-switch-match
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --access public

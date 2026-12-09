@@ -1,0 +1,44 @@
+amends "package://pkg.pkl-lang.org/github.com/Hebilicious/kazix/kazix@0.1.1#/Kazix.pkl"
+
+base = "origin/main"
+
+packages {
+  ["vue-switch-match"] = module.npmPackage("packages/vue-switch-match")
+  ["nuxt-switch-match"] = (module.npmPackage("packages/nuxt-switch-match")) {
+    dependsOn { "vue-switch-match" }
+  }
+  ["tooling"] = module.toolingPackage(new Listing {
+    ".github/**"
+    ".vscode/**"
+    "docs/**"
+    "playgrounds/**"
+    "test/**"
+    "*.md"
+    "CODEOWNERS"
+    "LICENSE"
+    "biome.json"
+    "dprint.json"
+    "lage.config.cjs"
+    "package.json"
+    "pnpm-lock.yaml"
+    "pnpm-workspace.yaml"
+    "renovate.json"
+    "taze.config.ts"
+    ".editorconfig"
+    ".gitignore"
+    ".npmrc"
+  })
+}
+
+release {
+  mode = "deterministic"
+}
+
+app {
+  enabled = true
+  webhookReleasePr = false
+  oidcToken = true
+  allowedWorkflows {
+    ".github/workflows/release.yaml"
+  }
+}
