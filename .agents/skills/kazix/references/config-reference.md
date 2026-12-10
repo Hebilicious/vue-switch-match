@@ -14,14 +14,14 @@ amends "package://pkg.pkl-lang.org/github.com/Hebilicious/kazix/kazix@0.2.0#/Kaz
 
 Package matching runs in declaration order, so place narrower or `tooling` packages before a catch-all `**` package.
 
-| Preset | Signature | Defaults |
-| --- | --- | --- |
-| `module.npmPackage` | `(dir: String)` | `<dir>/**`, `package.json` (`release` bump), `CHANGELOG.md` |
-| `module.jsrPackage` | `(dir: String)` | `<dir>/**`, `jsr.json` (`release` bump), `CHANGELOG.md` |
-| `module.cargoPackage` | `(dir: String, crateName: String)` | `src/**` + `Cargo.toml`, `Cargo.toml` (`release` bump), `CHANGELOG.md` |
+| Preset                         | Signature                                            | Defaults                                                                       |
+| ------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `module.npmPackage`            | `(dir: String)`                                      | `<dir>/**`, `package.json` (`release` bump), `CHANGELOG.md`                    |
+| `module.jsrPackage`            | `(dir: String)`                                      | `<dir>/**`, `jsr.json` (`release` bump), `CHANGELOG.md`                        |
+| `module.cargoPackage`          | `(dir: String, crateName: String)`                   | `src/**` + `Cargo.toml`, `Cargo.toml` (`release` bump), `CHANGELOG.md`         |
 | `module.cargoWorkspacePackage` | `(dir: String, crateName: String, lockfile: String)` | `src/**` + `Cargo.toml`, updates `Cargo.toml` and `Cargo.lock`, `CHANGELOG.md` |
-| `module.webApp` | `(dir: String)` | `<dir>/**`, `package.json` (`release` bump), no `CHANGELOG.md` |
-| `module.toolingPackage` | `(globs: Listing<String>)` | Unversioned package; notes fold into `### Internal` on the next release |
+| `module.webApp`                | `(dir: String)`                                      | `<dir>/**`, `package.json` (`release` bump), no `CHANGELOG.md`                 |
+| `module.toolingPackage`        | `(globs: Listing<String>)`                           | Unversioned package; notes fold into `### Internal` on the next release        |
 
 ### Extending a preset
 
@@ -32,12 +32,12 @@ Package matching runs in declaration order, so place narrower or `tooling` packa
 
 ### Version file types
 
-| Class | Required fields | Example target |
-| --- | --- | --- |
-| `JsonVersionFile` | `path`, `key` (dotted path) | `package.json`, `jsr.json` |
-| `TomlVersionFile` | `path`, `table`, `key` | `Cargo.toml` (`table = "package"`) |
-| `CargoLockVersionFile` | `path`, `` `package` `` | `Cargo.lock` |
-| `PatternVersionFile` | `path`, `pattern` (must contain `(?<version>...)`) | Version constants in source files |
+| Class                  | Required fields                                    | Example target                     |
+| ---------------------- | -------------------------------------------------- | ---------------------------------- |
+| `JsonVersionFile`      | `path`, `key` (dotted path)                        | `package.json`, `jsr.json`         |
+| `TomlVersionFile`      | `path`, `table`, `key`                             | `Cargo.toml` (`table = "package"`) |
+| `CargoLockVersionFile` | `path`, `` `package` ``                            | `Cargo.lock`                       |
+| `PatternVersionFile`   | `path`, `pattern` (must contain `(?<version>...)`) | Version constants in source files  |
 
 ## Top-level blocks
 
