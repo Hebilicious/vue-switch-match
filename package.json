@@ -16,24 +16,24 @@
 		"test:all": "bun run lint && bun run typecheck && bun run vitest run"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.10",
-		"@nuxt/test-utils": "^4.4.0",
-		"@types/node": "^26.6.11",
-		"dprint": "^0.66.2",
-		"lage": "^2.17.1",
-		"lint-staged": "^17.7.0",
-		"rimraf": "^6.1.4",
+		"@biomejs/biome": "^2.6.12",
+		"@nuxt/test-utils": "^4.5.0",
+		"@types/node": "^26.6.12",
+		"dprint": "^0.67.2",
+		"lage": "^2.17.2",
+		"lint-staged": "^17.7.1",
+		"rimraf": "^6.1.6",
 		"simple-git-hooks": "^2.14.0",
-		"taze": "^21.3.0",
+		"taze": "^21.4.0",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"
 	},
 	"engines": {
-		"bun": "1.4.5",
-		"node": "26.14.0",
-		"pnpm": "10.34.9"
+		"bun": "1.5.0",
+		"node": "26.15.1",
+		"pnpm": "10.34.10"
 	},
-	"packageManager": "pnpm@10.34.9",
+	"packageManager": "pnpm@10.34.10",
 	"simple-git-hooks": {
 		"pre-commit": "pnpx lint-staged"
 	},
